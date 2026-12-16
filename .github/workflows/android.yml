@@ -27,7 +27,15 @@ jobs:
         with:
           gradle-version: "8.7"
       - name: Generate Gradle wrapper
-        run: gradle wrapper --gradle-version 8.7 --distribution-type bin
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/gradle-wrapper"
+          cd "$RUNNER_TEMP/gradle-wrapper"
+          gradle wrapper --gradle-version 8.7 --distribution-type bin
+          cp gradlew "$GITHUB_WORKSPACE/gradlew"
+          mkdir -p "$GITHUB_WORKSPACE/gradle/wrapper"
+          cp gradle/wrapper/* "$GITHUB_WORKSPACE/gradle/wrapper/"
+          chmod +x "$GITHUB_WORKSPACE/gradlew"
       - name: Configure optional release signing
         id: release_signing
         shell: bash
