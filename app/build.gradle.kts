@@ -3,6 +3,7 @@ plugins {
  id("org.jetbrains.kotlin.android")
  id("org.jetbrains.kotlin.plugin.compose")
 }
+val releaseKeystorePath = System.getenv("ANDROID_KEYSTORE_PATH")
 android {
  namespace = "com.ellisroot.manager"
  compileSdk = 35
@@ -14,8 +15,27 @@ android {
   versionName = "0.1.0"
   testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
  }
- buildTypes { debug { applicationIdSuffix = ""; versionNameSuffix = "-debug" }; release { isMinifyEnabled = false } }
- compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
+ signingConfigs {
+  if (releaseKeystorePath != null) {
+   create("release") {
+    storeFile = file(releaseKeystorePath)
+    storePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")
+    keyAlias = System.getenv("ANDROID_KEY_ALIAS")
+    keyPassword = System.getenv("ANDROID_KEY_PASSWORD")
+   }
+  }
+ }
+ buildTypes {
+  getByName("debug") { applicationIdSuffix = ""; versionNameSuffix = "-debug" }
+  getByName("release") {
+   isMinifyEnabled = false
+   if (releaseKeystorePath != null) signingConfig = signingConfigs.getByName("release")
+  }
+ }
+ compileOptions {
+  sourceCompatibility = JavaVersion.VERSION_17
+  targetCompatibility = JavaVersion.VERSION_17
+ }
  kotlinOptions { jvmTarget = "17" }
 }
 dependencies {
