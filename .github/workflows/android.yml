@@ -73,6 +73,15 @@ jobs:
             "$AAPT" dump badging Ellis-Root-release.apk | grep -F "package: name='com.ellisroot.manager'"
             sha256sum Ellis-Root-release.apk >> SHA256SUMS.txt
           fi
+      - name: Package Windows root assistant
+        run: |
+          set -euo pipefail
+          mkdir -p windows-dist
+          cp windows-companion/Ellis-Root-Windows.ps1 windows-dist/
+          cp windows-companion/Run-Ellis-Root.cmd windows-dist/
+          cp windows-companion/README.md windows-dist/
+          cd windows-dist
+          zip -r ../Ellis-Root-Windows.zip .
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:
@@ -80,6 +89,7 @@ jobs:
           path: |
             Ellis-Root.apk
             SHA256SUMS.txt
+            Ellis-Root-Windows.zip
       - name: Upload signed release APK
         if: hashFiles('Ellis-Root-release.apk') != ''
         uses: actions/upload-artifact@v4
@@ -96,7 +106,9 @@ jobs:
           files: |
             Ellis-Root.apk
             SHA256SUMS.txt
+            Ellis-Root-Windows.zip
           body: |
-            Ellis Root Android APK. Targets Android 12+ (API 31+).
-            Debug APK is signed for installation. A production-signed release APK is attached only when the repository owner configures release-signing secrets.
-            Guided diagnostics and rooting preparation only; this is not a one-click root exploit.
+            Ellis Root for Motorola moto g pure (ELLIS).
+            Includes the Android dashboard and Windows ADB/Fastboot assistant.
+            The ELLIS unlock procedure follows the current LineageOS device guide. It requires a backup and a user-side Magisk image-patch confirmation.
+            Guided device-specific rooting workflow; no silent bootloader bypass is claimed.
