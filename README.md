@@ -1,49 +1,45 @@
 # Ellis Root
 
-## <a href="https://github.com/joeyfrogge-jpg/Ellis-Root/releases/latest/download/Ellis-Root.apk">⬇ Download Ellis-Root.apk</a>
+## Downloads
 
-[Download latest APK](https://github.com/joeyfrogge-jpg/Ellis-Root/releases/latest/download/Ellis-Root.apk) · [SHA-256 checksum](https://github.com/joeyfrogge-jpg/Ellis-Root/releases/latest/download/SHA256SUMS.txt) · [All releases](https://github.com/joeyfrogge-jpg/Ellis-Root/releases)
+- **[Download Ellis-Root.apk](https://github.com/joeyfrogge-jpg/Ellis-Root/releases/latest/download/Ellis-Root.apk)**
+- **[Download Windows Root Assistant](https://github.com/joeyfrogge-jpg/Ellis-Root/releases/latest/download/Ellis-Root-Windows.zip)**
+- [Latest GitHub Release and checksums](https://github.com/joeyfrogge-jpg/Ellis-Root/releases/latest)
 
-
-**Device:** Motorola moto g pure — codename `ellis`  
-**Package:** `com.ellisroot.manager`  
+**Target:** Motorola moto g pure — codename `ellis`  
+**Supported exact variants in the current LineageOS guide:** XT2163-1, XT2163-2, XT2163-4, XT2163-6, XT2163-7 and XT2163DL  
+**Android APK package:** `com.ellisroot.manager`  
 **Android:** 12+ (API 31+)  
-**Architecture:** ARM64-compatible (no device-specific native library)
+**Architecture:** ARM64-compatible
 
-Ellis Root is a diagnostics and guided rooting-preparation app. It does not exploit Android, bypass a carrier restriction, force an unlock, or flash an image without a separately verified manual process.
+Ellis Root is a phone-side dashboard plus a Windows USB assistant. The APK alone cannot reflash the locked bootloader on the same phone. The Windows companion performs the PC-side ADB/Fastboot work.
 
-## Current functionality
+## What the complete assistant does
 
-- Reads the installed phone's manufacturer, model, product, codename, Android version and build fingerprint.
-- Checks for the Magisk manager app separately from actual superuser access.
-- Reports root only when `su -c id` successfully returns `uid=0`.
-- Lets the user select a firmware image/package through Android's document picker and calculate SHA-256.
-- Keeps a small local inspection history.
-- Includes device-safety notes and a Windows ADB/Fastboot read-only inspection script.
+1. Downloads Google's official Android Platform-Tools.
+2. Detects the connected device and stops unless it reports ELLIS and an exact supported XT2163 variant.
+3. Backs up user-accessible shared storage to the PC.
+4. Follows the current ELLIS-specific [LineageOS unlock instructions](https://lineageos.github.io/lineage_wiki/devices/ellis/install/), which specify the patched `lk.img` written to `lk_a` and `lk_b`. That guide says not to use the ordinary Motorola unlock-code method for ELLIS.
+5. Downloads and installs the official Magisk APK.
+6. Transfers the stock boot image that matches the installed firmware, opens Magisk for its on-device patch step, and retrieves the patched image.
+7. Detects the boot partition layout, flashes the active boot partition, reboots, and verifies actual superuser access by checking for `uid=0`.
 
-## Build
+The one necessary phone-side action is selecting the matching stock boot image and tapping Magisk's patch operation. Magisk's official process requires the image to be patched for the same device. See the [official Magisk installation guide](https://github.com/topjohnwu/Magisk/blob/master/docs/install.md).
 
-GitHub Actions builds and tests the Android project on pushes to `main`. The debug APK is signed by the Android debug key and is installable for testing. A production-signed release APK is built only after repository secrets are configured.
+## Critical safety requirements
 
-### Optional release signing secrets
+Unlocking can erase all user data. The shared-storage backup does not include app-private data, authenticator secrets or cloud-only data. Remove Google accounts first to avoid Factory Reset Protection. Never mix firmware or images from different models/builds. Do not relock the bootloader after modifying partitions. The helper stops if the exact model, unlock state, partition layout or command result is ambiguous.
 
-Set these repository Actions secrets to enable the release APK:
+The patched `lk.img` must be obtained from the [official LineageOS ELLIS downloads page](https://download.lineageos.org/devices/ellis), not a third-party unlock kit.
 
-- `ANDROID_KEYSTORE_BASE64`: base64-encoded Java keystore
+## Build and signing
+
+GitHub Actions runs unit tests and lint, builds the APK, verifies its Android package ID and signature, computes SHA-256 checksums, and publishes both the APK and Windows companion in the latest release.
+
+The debug APK is signed for installation/testing. A production release APK is produced only if the repository owner configures the optional Android signing secrets:
+- `ANDROID_KEYSTORE_BASE64`
 - `ANDROID_KEYSTORE_PASSWORD`
 - `ANDROID_KEY_ALIAS`
 - `ANDROID_KEY_PASSWORD`
 
-Never commit a keystore or passwords to the repository. If these secrets are absent, the workflow creates only the debug APK.
-
-## Install
-
-Download `Ellis-Root.apk` from the latest successful Actions artifact or a tagged GitHub Release, verify its SHA-256 against `SHA256SUMS.txt`, then open it on the phone and approve installation from the browser/files app.
-
-## Rooting limitations
-
-A Moto G Pure being identified as `ellis` does not prove its exact XT2163 variant or carrier software is eligible for Motorola bootloader unlock. Unlocking is a separate, device-owner action and can erase user data. Check Motorola's current eligibility process before doing anything destructive. Do not use boot images from another model or build.
-
-The official Magisk installation flow expects the bootloader to be unlocked and a matching image from the exact installed firmware. Ellis Root deliberately does not download random firmware, claim an image is compatible based on filename, or perform a silent flash.
-
-See [device safety notes](docs/DEVICE-SAFETY.md) and the [Windows companion](windows-companion/README.md).
+Never commit a keystore or its passwords.
