@@ -1,9 +1,20 @@
 # Device safety and compatibility
 
-The app targets Android API 31+ and uses no native ABI-specific code, so it can run on ARM64 Android devices. This does not establish that a specific Moto G Pure variant can be bootloader-unlocked.
+The Motorola moto g pure is identified by codename `ellis`. The LineageOS device page lists supported model numbers XT2163-1, XT2163-2, XT2163-4, XT2163-6, XT2163-7 and XT2163DL. A model-number match still does not prove that a carrier SKU is eligible for Motorola bootloader unlocking.
 
-Confirm exact model number, carrier SKU, software build and unlock eligibility directly with Motorola. Carrier and DISH Wireless software channels and bootloader policy may vary. The Android public SDK does not provide a trustworthy universal API for carrier channel or unlock permission; Ellis Root intentionally does not guess.
+## Root prerequisites
 
-Magisk's official process requires patching the boot image from the exact firmware currently installed. Never use an image from another build. Unlocking typically erases user data. Preserve untouched original firmware and verify hashes before manual operations.
+1. Confirm the exact model/SKU and installed build fingerprint on the phone.
+2. Check the OEM unlocking option and Motorola's official bootloader eligibility process.
+3. Back up all personal data before unlocking; bootloader unlocking commonly performs a factory reset.
+4. Use stock firmware that matches the exact model and installed build.
+5. Follow the official Magisk installation guide. It expects the bootloader to be unlocked and the correct boot-related image from the matching firmware.
+6. Preserve the untouched original image as a recovery copy and verify hashes before manual flashing.
 
-This initial version provides device diagnostics, a file picker, SHA-256 hashing, local history and root checks. It does not unlock, exploit, flash, patch images or claim firmware compatibility. The Windows companion is inspection-only.
+## Carrier limitation
+
+Motorola's bootloader process is a separate eligibility check. Carrier-sold variants may be excluded or restricted even when an otherwise similar retail model can unlock. Ellis Root cannot change Motorola's or a carrier's decision.
+
+## App behavior
+
+The app provides diagnostics, a firmware file picker, SHA-256 hashing, local history and a root check. It does not unlock, exploit, patch, flash, or claim firmware compatibility. The Windows helper queries ADB/Fastboot information only and does not write partitions.
