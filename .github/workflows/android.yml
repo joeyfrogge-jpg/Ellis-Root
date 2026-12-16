@@ -87,14 +87,16 @@ jobs:
           name: Ellis-Root-signed-release
           path: Ellis-Root-release.apk
       - name: Publish GitHub Release
-        if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || format('build-{0}', github.run_number) }}
+          target_commitish: main
+          name: Ellis Root build ${{ github.run_number }}
+          make_latest: true
           files: |
             Ellis-Root.apk
             SHA256SUMS.txt
-            Ellis-Root-release.apk
           body: |
             Ellis Root Android APK. Targets Android 12+ (API 31+).
-            Debug APK is signed for installation. A production release APK is attached only when the repository owner configures release-signing secrets.
+            Debug APK is signed for installation. A production-signed release APK is attached only when the repository owner configures release-signing secrets.
             Guided diagnostics and rooting preparation only; this is not a one-click root exploit.
