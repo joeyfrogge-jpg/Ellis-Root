@@ -93,11 +93,12 @@ class MainActivity : ComponentActivity() {
     val root = rootInfo()
     props to root
    }
-   val modelValues = data.first.values.joinToString(" ").uppercase()
+   val modelValues = (listOf(Build.MODEL, Build.DEVICE, Build.PRODUCT) + data.first.values).joinToString(" ").uppercase()
    val supported = Regex("XT2163-(1|2|4|6|7)|XT2163DL").containsMatchIn(modelValues)
-   val codename = data.first["ro.product.device"].orEmpty()
+   val codenameValues = listOf(Build.DEVICE, Build.PRODUCT, data.first["ro.product.device"], data.first["ro.product.name"])
+   val isEllis = codenameValues.any { it.orEmpty().contains("ellis", ignoreCase = true) }
    deviceStatus = when {
-    !codename.equals("ellis", true) -> "STOP: this phone does not report the ELLIS codename."
+    !isEllis -> "STOP: this phone does not report the ELLIS codename."
     !supported -> "ELLIS detected, but exact XT2163 variant was not identified. Do not flash."
     else -> "ELLIS detected and a listed XT2163 variant appears present. Verify the exact model in About phone before proceeding."
    }
