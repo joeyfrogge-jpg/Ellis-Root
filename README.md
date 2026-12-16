@@ -1,5 +1,10 @@
 # Ellis Root
 
+## <a href="https://github.com/joeyfrogge-jpg/Ellis-Root/releases/latest/download/Ellis-Root.apk">⬇ Download Ellis-Root.apk</a>
+
+[Download latest APK](https://github.com/joeyfrogge-jpg/Ellis-Root/releases/latest/download/Ellis-Root.apk) · [SHA-256 checksum](https://github.com/joeyfrogge-jpg/Ellis-Root/releases/latest/download/SHA256SUMS.txt) · [All releases](https://github.com/joeyfrogge-jpg/Ellis-Root/releases)
+
+
 **Device:** Motorola moto g pure — codename `ellis`  
 **Package:** `com.ellisroot.manager`  
 **Android:** 12+ (API 31+)  
