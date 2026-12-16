@@ -7,7 +7,24 @@ on:
 permissions:
   contents: write
 jobs:
+  windows-validation:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate PowerShell syntax
+        shell: pwsh
+        run: |
+          $source = Resolve-Path "windows-companion/Ellis-Root-Windows.ps1"
+          $tokens = $null
+          $errors = $null
+          [System.Management.Automation.Language.Parser]::ParseFile($source, [ref]$tokens, [ref]$errors) | Out-Null
+          if ($errors.Count -gt 0) {
+            $errors | Format-List * | Out-String | Write-Host
+            throw "PowerShell parser found syntax errors."
+          }
+          if (!(Test-Path "windows-companion/Run-Ellis-Root.cmd")) { throw "Windows launcher is missing." }
   build:
+    needs: windows-validation
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
