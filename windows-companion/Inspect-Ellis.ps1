@@ -12,7 +12,14 @@ if ($adb) {
     Write-Host "`nADB devices:" -ForegroundColor Cyan
     $deviceLines = & $adb.Source devices
     $deviceLines | ForEach-Object { Write-Host $_ }
-    $serial = ($deviceLines | Select-String '^s*(S+)s+device$' | Select-Object -First 1).Matches.Groups[1].Value
+    $serial = ''
+    foreach ($line in $deviceLines) {
+        $columns = $line.Trim().Split(' ', [System.StringSplitOptions]::RemoveEmptyEntries)
+        if ($columns.Count -ge 2 -and $columns[1] -eq 'device' -and $columns[0] -ne 'List') {
+            $serial = $columns[0]
+            break
+        }
+    }
     if ($serial) {
         Write-Host "`nAndroid properties:" -ForegroundColor Cyan
         foreach ($prop in @('ro.product.model','ro.product.device','ro.product.name','ro.build.fingerprint','ro.build.version.release','ro.boot.flash.locked','ro.boot.verifiedbootstate')) {
@@ -38,4 +45,4 @@ if ($fastboot) {
     Write-Warning 'fastboot.exe not found. Install Android SDK Platform Tools and add them to PATH.'
 }
 
-Write-Host "`nIMPORTANT: An unlock-ability value is not a guarantee that Motorola will issue an unlock code. Check the exact model and carrier through Motorola.'s official bootloader portal." -ForegroundColor Yellow
+Write-Host "`nIMPORTANT: An unlock-ability value is not a guarantee that Motorola will issue an unlock code. Check the exact model and carrier through Motorola's official bootloader portal." -ForegroundColor Yellow
